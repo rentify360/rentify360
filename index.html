@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="meta.title">Rentify — តុទទួលភ្ញៀវ បន្ទប់ និងសាលជួល នៅលើក្តារតែមួយ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --ink: #10201d;
+    --ink-soft: #172b27;
+    --paper: #f0ece1;
+    --paper-dim: #e5e0d2;
+    --brass: #c9a24b;
+    --brass-bright: #e0bd6c;
+    --teal: #4b8d81;
+    --teal-deep: #2f5f57;
+    --text-on-ink: #ece7d8;
+    --text-on-ink-dim: #9fada8;
+    --text-on-paper: #17241f;
+    --text-on-paper-dim: #5b6a62;
+    --occupied: #c9714f;
+    --vacant: #4b8d81;
+    --reserved: #c9a24b;
+    --cleaning: #7a8a95;
+
+    --radius: 10px;
+    --max: 1160px;
+
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  /* Khmer script needs a Khmer-aware face everywhere text renders */
+  html[lang="km"]{
+    --font-display: 'Noto Sans Khmer', 'Fraunces', serif;
+    --font-body: 'Noto Sans Khmer', 'Inter', sans-serif;
+    --font-mono: 'Noto Sans Khmer', 'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--text-on-paper);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3{
+    font-family: var(--font-display);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  html[lang="km"] h1, html[lang="km"] h2, html[lang="km"] h3{ letter-spacing: 0; }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  html[lang="km"] .eyebrow{ letter-spacing: 0.02em; }
+  a{ color: inherit; text-decoration: none; }
+  img{ max-width:100%; display:block; }
+  .wrap{ max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ---------- NAV ---------- */
+  header.site{
+    position: sticky; top:0; z-index: 50;
+    background: rgba(240,236,225,0.88);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(23,36,31,0.1);
+  }
+  nav{
+    max-width: var(--max); margin:0 auto; padding: 18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap: 20px;
+  }
+  .logo{
+    font-family: var(--font-display); font-weight:600; font-size: 21px;
+    display:flex; align-items:center; gap:9px;
+    white-space: nowrap;
+  }
+  .logo .mark{
+    width:10px; height:10px; border-radius:2px;
+    background: var(--brass);
+    box-shadow: 4px 4px 0 var(--teal);
+    flex-shrink: 0;
+  }
+  .navlinks{ display:flex; gap:34px; align-items:center; }
+  .navlinks a{
+    font-size: 14px; font-weight: 500; color: var(--text-on-paper-dim);
+    transition: color 0.15s ease;
+  }
+  .navlinks a:hover{ color: var(--text-on-paper); }
+  .navlinks a:focus-visible, a:focus-visible, button:focus-visible{
+    outline: 2px solid var(--teal-deep); outline-offset: 3px;
+  }
+  .nav-right{ display:flex; align-items:center; gap: 16px; }
+
+  .lang-switch{
+    display:flex; align-items:center; border: 1px solid rgba(23,36,31,0.22);
+    border-radius: 7px; overflow:hidden; font-family: 'IBM Plex Mono', monospace;
+  }
+  .lang-switch button{
+    background: transparent; border:none; cursor:pointer;
+    font-size: 12px; font-weight: 600; padding: 8px 12px;
+    color: var(--text-on-paper-dim); letter-spacing: 0.04em;
+  }
+  .lang-switch button.active{ background: var(--ink); color: var(--text-on-ink); }
+
+  .btn{
+    font-family: var(--font-body); font-weight:600; font-size: 14px;
+    padding: 10px 18px; border-radius: 7px; border: none; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover{ transform: translateY(-1px); }
+  .btn-primary{
+    background: var(--ink); color: var(--text-on-ink);
+  }
+  .btn-primary:hover{ box-shadow: 0 6px 18px rgba(16,32,29,0.25); }
+  .btn-ghost{
+    background: transparent; color: var(--text-on-paper);
+    border: 1px solid rgba(23,36,31,0.22);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background: var(--ink);
+    color: var(--text-on-ink);
+    padding: 88px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; inset:auto 0 0 0; height:1px;
+    background: linear-gradient(90deg, transparent, var(--brass), transparent);
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px;
+    align-items:center;
+    padding-bottom: 70px;
+  }
+  .hero .eyebrow{ color: var(--brass-bright); margin-bottom: 18px; }
+  .hero h1{
+    font-size: 52px; line-height: 1.18; font-weight: 600;
+    max-width: 620px;
+  }
+  html[lang="km"] .hero h1{ font-size: 42px; line-height: 1.4; }
+  .hero h1 em{
+    font-style: normal; color: var(--teal); font-weight: 600;
+  }
+  html[lang="en"] .hero h1 em{ font-style: italic; }
+  .hero p.lead{
+    margin-top: 22px; font-size: 17px; line-height: 1.6;
+    color: var(--text-on-ink-dim); max-width: 460px;
+  }
+  .hero-cta{ display:flex; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+  .btn-on-ink{ background: var(--brass); color: var(--ink); }
+  .btn-on-ink:hover{ box-shadow: 0 6px 18px rgba(201,162,75,0.3); }
+  .btn-ghost-ink{ background: transparent; color: var(--text-on-ink); border: 1px solid rgba(236,231,216,0.25); }
+
+  /* ---- signature: front-desk floor board ---- */
+  .board{
+    background: var(--ink-soft);
+    border: 1px solid rgba(236,231,216,0.1);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+  }
+  .board-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom: 16px;
+  }
+  .board-head .eyebrow{ color: var(--text-on-ink-dim); }
+  .board-live{
+    display:flex; align-items:center; gap:6px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--teal);
+  }
+  .board-live .dot{
+    width:6px; height:6px; border-radius:50%; background: var(--teal);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  .floor-row{ margin-bottom: 14px; }
+  .floor-row:last-child{ margin-bottom:0; }
+  .floor-label{
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-on-ink-dim);
+    margin-bottom: 6px; letter-spacing: 0.06em;
+  }
+  .rooms{ display:grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .room{
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--ink); background: var(--vacant);
+    border-radius: 5px; padding: 8px 4px; text-align:center;
+    font-weight: 500;
+  }
+  .room.occupied{ background: var(--occupied); }
+  .room.reserved{ background: var(--reserved); }
+  .room.cleaning{ background: var(--cleaning); }
+
+  .legend{
+    display:flex; gap:16px; margin-top: 18px; flex-wrap: wrap;
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--text-on-ink-dim);
+  }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend i{ width:8px; height:8px; border-radius:2px; display:inline-block; }
+
+  /* ---------- STRIP ---------- */
+  .strip{
+    background: var(--paper-dim);
+    border-bottom: 1px solid rgba(23,36,31,0.08);
+  }
+  .strip .wrap{
+    display:flex; justify-content: space-between; padding: 20px 32px;
+    flex-wrap: wrap; gap: 14px 40px;
+  }
+  .strip-item{
+    font-size: 13px; color: var(--text-on-paper-dim);
+    display:flex; align-items:center; gap: 9px;
+  }
+  .strip-item b{ color: var(--text-on-paper); font-weight: 600; }
+
+  /* ---------- MODULES ---------- */
+  .modules{ padding: 96px 0; }
+  .section-head{ max-width: 560px; margin-bottom: 54px; }
+  .section-head .eyebrow{ color: var(--teal-deep); margin-bottom: 12px; }
+  .section-head h2{ font-size: 34px; font-weight: 600; line-height: 1.25; }
+  html[lang="km"] .section-head h2{ font-size: 28px; }
+  .section-head p{
+    margin-top: 14px; color: var(--text-on-paper-dim); font-size: 15.5px; line-height: 1.65;
+  }
+
+  .module-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  }
+  .module-card{
+    background: #fff;
+    border: 1px solid rgba(23,36,31,0.1);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .module-card:hover{ transform: translateY(-3px); border-color: var(--teal); }
+  .module-card .num{
+    font-family: var(--font-mono); font-size: 11px; color: var(--brass);
+    display:block; margin-bottom: 14px;
+  }
+  .module-card h3{ font-size: 19px; font-weight: 600; margin-bottom: 10px; line-height:1.35; }
+  .module-card .desc{ color:var(--text-on-paper-dim); font-size:14px; line-height:1.6; margin:0; }
+  .module-card ul{
+    list-style:none; margin: 14px 0 0; padding:0;
+    display:flex; flex-wrap:wrap; gap: 7px;
+  }
+  .module-card li{
+    font-size: 12px; font-family: var(--font-mono);
+    background: var(--paper-dim); color: var(--text-on-paper-dim);
+    padding: 5px 9px; border-radius: 5px;
+  }
+  .module-card.wide{ grid-column: span 2; }
+
+  /* ---------- FEATURE (front desk + rent hall) ---------- */
+  .feature{
+    background: var(--teal-deep); color: var(--text-on-ink);
+    padding: 90px 0;
+  }
+  .feature-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items:center;
+  }
+  .feature h2{ font-size: 32px; font-weight: 600; line-height: 1.3; max-width: 420px; }
+  html[lang="km"] .feature h2{ font-size: 26px; }
+  .feature p{ margin-top: 16px; color: rgba(236,231,216,0.78); line-height: 1.7; font-size: 15.5px; max-width: 420px; }
+  .feature-list{ margin-top: 26px; display:flex; flex-direction:column; gap: 14px; }
+  .feature-list div{ display:flex; gap: 12px; align-items:flex-start; font-size: 14.5px; line-height:1.5; }
+  .feature-list .tick{
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--brass); color: var(--teal-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 11px; font-weight:700; flex-shrink:0; margin-top:1px;
+  }
+
+  /* mini calendar mock for rent hall */
+  .calendar-mock{
+    background: var(--ink-soft); border-radius: 14px; padding: 22px;
+    border: 1px solid rgba(236,231,216,0.1);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.25);
+  }
+  .cal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; }
+  .cal-head .eyebrow{ color: var(--text-on-ink-dim); }
+  .cal-grid{ display:grid; grid-template-columns: 70px repeat(5, 1fr); gap: 6px; }
+  .cal-time{ font-family: var(--font-mono); font-size: 10.5px; color: var(--text-on-ink-dim); align-self:center; }
+  .cal-cell{ height: 30px; border-radius: 5px; background: rgba(236,231,216,0.06); }
+  .cal-cell.booked{ background: var(--brass); }
+  .cal-cell.booked.b2{ background: var(--teal); }
+  .cal-days{ display:grid; grid-template-columns: 70px repeat(5, 1fr); gap:6px; margin-bottom: 8px; }
+  .cal-days span{ font-family: var(--font-mono); font-size: 10px; color: var(--text-on-ink-dim); text-align:center; }
+
+  /* ---------- REPORTS ---------- */
+  .reports{ padding: 96px 0; }
+  .report-grid{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+  }
+  .report-card{
+    background: var(--ink); color: var(--text-on-ink);
+    border-radius: var(--radius); padding: 26px 22px;
+    position:relative; overflow:hidden;
+  }
+  .report-card .eyebrow{ color: var(--text-on-ink-dim); margin-bottom: 20px; }
+  .report-card h3{ font-size: 22px; font-weight: 500; margin-bottom: 6px; line-height:1.3; }
+  .report-card p{ font-size: 13px; color: var(--text-on-ink-dim); line-height: 1.55; margin:0; }
+  .report-card .bars{ display:flex; align-items:flex-end; gap:4px; height: 34px; margin-top: 18px; }
+  .report-card .bars i{ flex:1; background: var(--brass); border-radius: 2px 2px 0 0; display:block; }
+  .report-card:nth-child(2) .bars i{ background: var(--teal); }
+  .report-card:nth-child(3) .bars i{ background: var(--occupied); }
+  .report-card:nth-child(4) .bars i{ background: var(--brass-bright); }
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta{
+    background: var(--paper-dim);
+    padding: 90px 0; text-align:center;
+  }
+  .cta h2{ font-size: 36px; font-weight: 600; max-width: 560px; margin: 0 auto; line-height: 1.3; }
+  html[lang="km"] .cta h2{ font-size: 28px; }
+  .cta p{ color: var(--text-on-paper-dim); margin: 16px auto 30px; max-width: 420px; font-size: 15.5px; line-height:1.6; }
+  .cta-buttons{ display:flex; gap: 14px; justify-content:center; }
+
+  footer{
+    background: var(--ink); color: var(--text-on-ink-dim);
+    padding: 46px 0 34px;
+  }
+  .footer-grid{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap: wrap; gap: 24px; padding-bottom: 26px;
+    border-bottom: 1px solid rgba(236,231,216,0.1);
+  }
+  .footer-cols{ display:flex; gap: 60px; flex-wrap:wrap; }
+  .footer-col h4{
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-on-ink-dim); margin-bottom: 12px; font-weight:400;
+  }
+  html[lang="km"] .footer-col h4{ letter-spacing: 0.02em; }
+  .footer-col a{ display:block; font-size: 13.5px; color: var(--text-on-ink); margin-bottom: 9px; opacity:0.85; }
+  .footer-col a:hover{ opacity:1; }
+  .footer-bottom{
+    display:flex; justify-content:space-between; padding-top: 22px;
+    font-size: 12.5px; flex-wrap:wrap; gap:10px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px){
+    .hero-grid{ grid-template-columns: 1fr; }
+    .hero h1{ font-size: 38px; }
+    html[lang="km"] .hero h1{ font-size: 32px; }
+    .module-grid{ grid-template-columns: 1fr 1fr; }
+    .module-card.wide{ grid-column: span 2; }
+    .feature-grid{ grid-template-columns: 1fr; }
+    .report-grid{ grid-template-columns: 1fr 1fr; }
+    .navlinks{ display:none; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding: 0 20px; }
+    nav{ padding: 16px 20px; }
+    .hero{ padding-top: 60px; }
+    .hero h1{ font-size: 28px; }
+    html[lang="km"] .hero h1{ font-size: 26px; }
+    .module-grid{ grid-template-columns: 1fr; }
+    .module-card.wide{ grid-column: span 1; }
+    .report-grid{ grid-template-columns: 1fr; }
+    .rooms{ grid-template-columns: repeat(4,1fr); }
+    .cal-grid, .cal-days{ grid-template-columns: 50px repeat(5,1fr); }
+    .footer-grid, .footer-bottom{ flex-direction:column; }
+    .cta-buttons{ flex-direction:column; align-items:center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <nav>
+    <div class="logo"><span class="mark"></span>Rentify</div>
+    <div class="navlinks">
+      <a href="#modules" data-i18n="nav.modules">ម៉ូឌុល</a>
+      <a href="#operations" data-i18n="nav.operations">ប្រតិបត្តិការ</a>
+      <a href="#reports" data-i18n="nav.reports">របាយការណ៍</a>
+      <a href="#contact" data-i18n="nav.contact">ទំនាក់ទំនង</a>
+    </div>
+    <div class="nav-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" id="lang-km" class="active" aria-pressed="true">ខ្មែរ</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
+      <a href="#contact" class="btn btn-ghost" data-i18n="nav.cta">ស្នើសុំការបង្ហាញ</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" data-i18n="hero.eyebrow">ប្រតិបត្តិការអចលនទ្រព្យ និងការជួល</div>
+        <h1 data-i18n-html="hero.h1">គ្រប់គ្រងតុទទួលភ្ញៀវ ដូចជាតុ<em>តែមួយគត់</em>ដែលសំខាន់</h1>
+        <p class="lead" data-i18n="hero.lead">បន្ទប់ សាលជួល វិក្កយបត្រ និងទិន្នន័យអតិថិជនទាំងអស់ ភ្ជាប់ទៅនឹងជាន់ជាក់ស្តែងរបស់អ្នក — មិនមែនសៀវភៅគណនាដែលក្លែងធ្វើជាបែបនោះទេ។</p>
+        <div class="hero-cta">
+          <a href="#contact" class="btn btn-on-ink" data-i18n="hero.cta1">ស្នើសុំការបង្ហាញ</a>
+          <a href="#modules" class="btn btn-ghost-ink" data-i18n="hero.cta2">មើលម៉ូឌុលទាំងអស់ ↓</a>
+        </div>
+      </div>
+
+      <div class="board" role="img" aria-label="Live floor board showing room status across three floors">
+        <div class="board-head">
+          <div class="eyebrow" data-i18n="board.title">ក្តារជាន់ — ថ្ងៃនេះ</div>
+          <div class="board-live"><span class="dot"></span><span data-i18n="board.live">បន្តផ្ទាល់</span></div>
+        </div>
+
+        <div class="floor-row">
+          <div class="floor-label"><span data-i18n="board.floor">ជាន់</span> 1</div>
+          <div class="rooms">
+            <div class="room occupied">101</div>
+            <div class="room occupied">102</div>
+            <div class="room">103</div>
+            <div class="room cleaning">104</div>
+            <div class="room reserved">105</div>
+            <div class="room occupied">106</div>
+          </div>
+        </div>
+        <div class="floor-row">
+          <div class="floor-label"><span data-i18n="board.floor">ជាន់</span> 2</div>
+          <div class="rooms">
+            <div class="room">201</div>
+            <div class="room occupied">202</div>
+            <div class="room reserved">203</div>
+            <div class="room occupied">204</div>
+            <div class="room">205</div>
+            <div class="room cleaning">206</div>
+          </div>
+        </div>
+        <div class="floor-row">
+          <div class="floor-label"><span data-i18n="board.floor">ជាន់</span> 3</div>
+          <div class="rooms">
+            <div class="room occupied">301</div>
+            <div class="room">302</div>
+            <div class="room occupied">303</div>
+            <div class="room occupied">304</div>
+            <div class="room reserved">305</div>
+            <div class="room">306</div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i style="background:var(--vacant)"></i><span data-i18n="board.vacant">ទំនេរ</span></span>
+          <span><i style="background:var(--occupied)"></i><span data-i18n="board.occupied">កំពុងប្រើ</span></span>
+          <span><i style="background:var(--reserved)"></i><span data-i18n="board.reserved">បានកក់</span></span>
+          <span><i style="background:var(--cleaning)"></i><span data-i18n="board.cleaning">កំពុងសម្អាត</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <div class="strip-item"><b>5</b>&nbsp;<span data-i18n="strip.1">ក្រុមម៉ូឌុល ក្នុងការចូលប្រើតែម្តង</span></div>
+    <div class="strip-item"><b>QR</b>&nbsp;<span data-i18n="strip.2">ចូលបន្ទប់តាមកូដ QR គ្មានកម្មវិធីត្រូវដំឡើង</span></div>
+    <div class="strip-item"><span data-i18n="strip.3">ការគិតលុយច្រើនរូបិយប័ណ្ណ ភ្ជាប់ជាមួយប្រព័ន្ធរួចរាល់</span></div>
+    <div class="strip-item"><span data-i18n="strip.4">សិទ្ធិចូលប្រើតាមតួនាទី សម្រាប់បុគ្គលិកគ្រប់រូប</span></div>
+  </div>
+</div>
+
+<section class="modules" id="modules">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="modules.eyebrow">អ្វីខ្លះនៅលើក្តារ</div>
+      <h2 data-i18n="modules.h2">គ្រប់ផ្នែកនៃអចលនទ្រព្យ នៅកន្លែងរៀងៗខ្លួន</h2>
+      <p data-i18n="modules.p">Rentify រៀបចំតាមរបៀបដែលតុទទួលភ្ញៀវធ្លាប់គិត៖ ប្រតិបត្តិការ បន្ទប់ អតិថិជន របាយការណ៍ និងការកំណត់ដែលផ្សារភ្ជាប់វាទាំងអស់។</p>
+    </div>
+
+    <div class="module-grid">
+      <div class="module-card wide">
+        <span class="num" data-i18n="m1.num">០១ — ប្រតិបត្តិការ</span>
+        <h3 data-i18n="m1.h3">ពីតុទទួលភ្ញៀវដល់វិក្កយបត្រ ក្នុងលំហូរតែមួយ</h3>
+        <p class="desc" data-i18n="m1.desc">ចុះឈ្មោះភ្ញៀវចូលបន្ទប់ កក់សាលជួលនៅលើប្រតិទិន ដំណើរការវដ្តគ្រប់គ្រងការជួល រួចបិទបញ្ជីជាមួយវិក្កយបត្រ — ដោយមិនចាំបាច់ប្តូរអេក្រង់ច្រើនដង។</p>
+        <ul>
+          <li data-i18n="m1.t1">តុទទួលភ្ញៀវ</li><li data-i18n="m1.t2">សាលជួល</li><li data-i18n="m1.t3">គ្រប់គ្រងការជួល</li><li data-i18n="m1.t4">វិក្កយបត្រ</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <span class="num" data-i18n="m2.num">០២ — អតិថិជន</span>
+        <h3 data-i18n="m2.h3">នរណាកំពុងស្នាក់នៅ នរណាត្រឡប់មកវិញ</h3>
+        <p class="desc" data-i18n="m2.desc">កំណត់ត្រាមួយសម្រាប់ភ្ញៀវ ឬអ្នកជួលនីមួយៗ ដាក់ជាក្រុមតាមអ្វីដែលសំខាន់សម្រាប់អ្នក។</p>
+        <ul>
+          <li data-i18n="m2.t1">គ្រប់គ្រងអតិថិជន</li><li data-i18n="m2.t2">ក្រុមអតិថិជន</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <span class="num" data-i18n="m3.num">០៣ — គ្រប់គ្រងបន្ទប់</span>
+        <h3 data-i18n="m3.h3">បន្ទប់ ភ្ជាប់ជាមួយជាន់ជាក់ស្តែង</h3>
+        <p class="desc" data-i18n="m3.desc">រៀបចំបន្ទប់ ប្រភេទហាង និងជាន់តែម្តង — បោះពុម្ពកូដ QR ហើយការចូលបន្ទប់ទាំងអស់នឹងចង្អុលទៅទ្វារត្រឹមត្រូវ។</p>
+        <ul>
+          <li data-i18n="m3.t1">បន្ទប់</li><li data-i18n="m3.t2">បោះពុម្ព QR</li><li data-i18n="m3.t3">ប្រភេទហាង</li><li data-i18n="m3.t4">ជាន់</li><li data-i18n="m3.t5">ជួរហាង</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <span class="num" data-i18n="m4.num">០៤ — របាយការណ៍</span>
+        <h3 data-i18n="m4.h3">តួលេខដែលតុទទួលភ្ញៀវពឹងផ្អែក</h3>
+        <p class="desc" data-i18n="m4.desc">លំហូរសាច់ប្រាក់ អាយុបំណុល ប្រាក់កក់ និងសេចក្តីសង្ខេបហាង ទាញយកពីប្រតិបត្តិការផ្ទាល់ មិនចាំបាច់វាយបញ្ចូលឡើងវិញ។</p>
+        <ul>
+          <li data-i18n="m4.t1">លំហូរសាច់ប្រាក់</li><li data-i18n="m4.t2">អាយុបំណុល</li><li data-i18n="m4.t3">ប្រាក់កក់</li><li data-i18n="m4.t4">សេចក្តីសង្ខេប</li>
+        </ul>
+      </div>
+
+      <div class="module-card">
+        <span class="num" data-i18n="m5.num">០៥ — ការកំណត់</span>
+        <h3 data-i18n="m5.h3">តុ កំណត់តាមរបៀបរបស់អ្នក</h3>
+        <p class="desc" data-i18n="m5.desc">គណនីម្ចាស់ តួនាទីបុគ្គលិក ទីតាំងហាង គំរូវិក្កយបត្រ និងការប្តូររូបិយប័ណ្ណ សុទ្ធតែនៅកន្លែងតែមួយ។</p>
+        <ul>
+          <li data-i18n="m5.t1">គណនីម្ចាស់</li><li data-i18n="m5.t2">អ្នកប្រើប្រាស់</li><li data-i18n="m5.t3">តួនាទី</li><li data-i18n="m5.t4">ទីតាំង</li><li data-i18n="m5.t5">គំរូវិក្កយបត្រ</li><li data-i18n="m5.t6">ប្តូររូបិយប័ណ្ណ</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feature" id="operations">
+  <div class="wrap">
+    <div class="feature-grid">
+      <div>
+        <div class="eyebrow" style="color:var(--brass-bright); margin-bottom:14px;" data-i18n="feature.eyebrow">តុទទួលភ្ញៀវ និង សាលជួល</div>
+        <h2 data-i18n="feature.h2">ទិដ្ឋភាពផែនការដឹងអ្វីដែលសៀវភៅគណនាមិនដែលដឹង</h2>
+        <p data-i18n="feature.p">ទិដ្ឋភាពផែនការតុទទួលភ្ញៀវ និងប្រតិទិនសាលជួល ប្រើប្រាស់បន្ទប់ និងជាន់តែមួយរួម — ដូច្នេះការកក់នៅកន្លែងមួយនឹងមិនប៉ះទង្គិចនឹងកន្លែងផ្សេងទៀតឡើយ។</p>
+        <div class="feature-list">
+          <div><span class="tick">✓</span><span data-i18n="feature.f1">ការចុះឈ្មោះចូលភ្ជាប់ជាមួយបន្ទប់ និងជាន់ជាក់ស្តែង</span></div>
+          <div><span class="tick">✓</span><span data-i18n="feature.f2">ការកក់សាលជួលបង្ហាញជាព្រឹត្តិការណ៍លើប្រតិទិន មិនមែនបញ្ជីរង់ចាំ</span></div>
+          <div><span class="tick">✓</span><span data-i18n="feature.f3">វិក្កយបត្រចេញពីការស្នាក់នៅផ្ទាល់ មិនចាំបាច់វាយបញ្ចូលពីរដង</span></div>
+        </div>
+      </div>
+
+      <div class="calendar-mock" role="img" aria-label="Rent hall calendar showing bookings across five days">
+        <div class="cal-head">
+          <div class="eyebrow" data-i18n="cal.title">សាលជួល — សប្តាហ៍នេះ</div>
+        </div>
+        <div class="cal-days">
+          <span></span>
+          <span data-i18n="cal.mon">ច័ន្ទ</span><span data-i18n="cal.tue">អង្គារ</span><span data-i18n="cal.wed">ពុធ</span><span data-i18n="cal.thu">ព្រហ.</span><span data-i18n="cal.fri">សុក្រ</span>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-time">09:00</div>
+          <div class="cal-cell"></div><div class="cal-cell booked"></div><div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell booked b2"></div>
+          <div class="cal-time">13:00</div>
+          <div class="cal-cell booked b2"></div><div class="cal-cell booked"></div><div class="cal-cell"></div><div class="cal-cell booked"></div><div class="cal-cell"></div>
+          <div class="cal-time">17:00</div>
+          <div class="cal-cell"></div><div class="cal-cell"></div><div class="cal-cell booked b2"></div><div class="cal-cell"></div><div class="cal-cell booked"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reports" id="reports">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="reports.eyebrow">របាយការណ៍</div>
+      <h2 data-i18n="reports.h2">បិទបញ្ជីថ្ងៃ ដោយមិនចាំបាច់បើកសៀវភៅសារជាថ្មី</h2>
+      <p data-i18n="reports.p">របាយការណ៍ចំនួន ៤ សាងសង់ចេញពីប្រតិបត្តិការដដែលដែលតុទទួលភ្ញៀវរបស់អ្នកបានកត់ត្រារួច។</p>
+    </div>
+
+    <div class="report-grid">
+      <div class="report-card">
+        <div class="eyebrow" data-i18n="rc1.eyebrow">លំហូរសាច់ប្រាក់</div>
+        <h3 data-i18n="rc1.h3">ចូល និង ចេញ</h3>
+        <p data-i18n="rc1.p">ចលនាប្រចាំថ្ងៃឆ្លងកាត់វិធីបង់ប្រាក់ទាំងអស់។</p>
+        <div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:65%"></i></div>
+      </div>
+      <div class="report-card">
+        <div class="eyebrow" data-i18n="rc2.eyebrow">អាយុបំណុល</div>
+        <h3 data-i18n="rc2.h3">នរណាជំពាក់អ្វី</h3>
+        <p data-i18n="rc2.p">សមតុល្យមិនទាន់សង តម្រៀបតាមរយៈពេលហួសកំណត់។</p>
+        <div class="bars"><i style="height:80%"></i><i style="height:50%"></i><i style="height:30%"></i><i style="height:20%"></i><i style="height:10%"></i></div>
+      </div>
+      <div class="report-card">
+        <div class="eyebrow" data-i18n="rc3.eyebrow">ប្រាក់កក់</div>
+        <h3 data-i18n="rc3.h3">កាន់កាប់ &amp; សងត្រឡប់</h3>
+        <p data-i18n="rc3.p">ប្រាក់កក់សុវត្ថិភាព តាមដានពីការទទួលដល់ការសង។</p>
+        <div class="bars"><i style="height:60%"></i><i style="height:60%"></i><i style="height:75%"></i><i style="height:45%"></i><i style="height:85%"></i></div>
+      </div>
+      <div class="report-card">
+        <div class="eyebrow" data-i18n="rc4.eyebrow">សេចក្តីសង្ខេប</div>
+        <h3 data-i18n="rc4.h3">សេចក្តីសង្ខេបហាង</h3>
+        <p data-i18n="rc4.p">អត្រាកាន់កាប់ និងចំណូល ដកស្រង់តាមហាងនីមួយៗ។</p>
+        <div class="bars"><i style="height:50%"></i><i style="height:65%"></i><i style="height:40%"></i><i style="height:95%"></i><i style="height:70%"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="wrap">
+    <h2 data-i18n="cta.h2">ផ្តល់ក្តារតែមួយឲ្យតុទទួលភ្ញៀវរបស់អ្នកធ្វើការ</h2>
+    <p data-i18n="cta.p">រៀបចំជាន់របស់អ្នក ភ្ជាប់រូបិយប័ណ្ណ ហើយមើលបន្ទប់ សាល និងវិក្កយបត្រទាំងអស់នៅកន្លែងតែមួយ។</p>
+    <div class="cta-buttons">
+      <a href="#" class="btn btn-primary" data-i18n="cta.btn1">ស្នើសុំការបង្ហាញ</a>
+      <a href="#" class="btn btn-ghost" data-i18n="cta.btn2">ទាក់ទងផ្នែកលក់</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="logo" style="color:var(--text-on-ink);"><span class="mark"></span>Rentify</div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4 data-i18n="footer.product">ផលិតផល</h4>
+          <a href="#modules" data-i18n="nav.modules">ម៉ូឌុល</a>
+          <a href="#operations" data-i18n="nav.operations">ប្រតិបត្តិការ</a>
+          <a href="#reports" data-i18n="nav.reports">របាយការណ៍</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer.company">ក្រុមហ៊ុន</h4>
+          <a href="#" data-i18n="footer.about">អំពីយើង</a>
+          <a href="#" data-i18n="nav.contact">ទំនាក់ទំនង</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer.legal">ផ្លូវច្បាប់</h4>
+          <a href="#" data-i18n="footer.terms">លក្ខខណ្ឌ</a>
+          <a href="#" data-i18n="footer.privacy">ឯកជនភាព</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.copy">© 2026 Rentify។ កម្មវិធីតុទទួលភ្ញៀវសម្រាប់ការជួល និងបន្ទប់។</span>
+      <span data-i18n="footer.tag">សាងសង់សម្រាប់អចលនទ្រព្យច្រើនជាន់ ច្រើនរូបិយប័ណ្ណ។</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var translations = {
+    "meta.title": { km: "Rentify — តុទទួលភ្ញៀវ បន្ទប់ និងសាលជួល នៅលើក្តារតែមួយ", en: "Rentify — Front desk, rooms, and rent halls in one board" },
+    "nav.modules": { km: "ម៉ូឌុល", en: "Modules" },
+    "nav.operations": { km: "ប្រតិបត្តិការ", en: "Operations" },
+    "nav.reports": { km: "របាយការណ៍", en: "Reports" },
+    "nav.contact": { km: "ទំនាក់ទំនង", en: "Contact" },
+    "nav.cta": { km: "ស្នើសុំការបង្ហាញ", en: "Request a demo" },
+    "hero.eyebrow": { km: "ប្រតិបត្តិការអចលនទ្រព្យ និងការជួល", en: "Property & rental operations" },
+    "hero.h1": { km: "គ្រប់គ្រងតុទទួលភ្ញៀវ ដូចជាតុ<em>តែមួយគត់</em>ដែលសំខាន់", en: "Run the front desk like it's <em>the</em> only desk that matters." },
+    "hero.lead": { km: "បន្ទប់ សាលជួល វិក្កយបត្រ និងទិន្នន័យអតិថិជនទាំងអស់ ភ្ជាប់ទៅនឹងជាន់ជាក់ស្តែងរបស់អ្នក — មិនមែនសៀវភៅគណនាដែលក្លែងធ្វើជាបែបនោះទេ។", en: "Rooms, rent halls, billing, and every customer record, mapped to your actual floors — not a spreadsheet pretending to be one." },
+    "hero.cta1": { km: "ស្នើសុំការបង្ហាញ", en: "Request a demo" },
+    "hero.cta2": { km: "មើលម៉ូឌុលទាំងអស់ ↓", en: "See the modules ↓" },
+    "board.title": { km: "ក្តារជាន់ — ថ្ងៃនេះ", en: "Floor board — today" },
+    "board.live": { km: "បន្តផ្ទាល់", en: "live" },
+    "board.floor": { km: "ជាន់", en: "FLOOR" },
+    "board.vacant": { km: "ទំនេរ", en: "Vacant" },
+    "board.occupied": { km: "កំពុងប្រើ", en: "Occupied" },
+    "board.reserved": { km: "បានកក់", en: "Reserved" },
+    "board.cleaning": { km: "កំពុងសម្អាត", en: "Cleaning" },
+    "strip.1": { km: "ក្រុមម៉ូឌុល ក្នុងការចូលប្រើតែម្តង", en: "module groups, one login" },
+    "strip.2": { km: "ចូលបន្ទប់តាមកូដ QR គ្មានកម្មវិធីត្រូវដំឡើង", en: "room check-in, no app to install" },
+    "strip.3": { km: "ការគិតលុយច្រើនរូបិយប័ណ្ណ ភ្ជាប់ជាមួយប្រព័ន្ធរួចរាល់", en: "Multi-currency billing built in" },
+    "strip.4": { km: "សិទ្ធិចូលប្រើតាមតួនាទី សម្រាប់បុគ្គលិកគ្រប់រូប", en: "Role-based access for every staff seat" },
+    "modules.eyebrow": { km: "អ្វីខ្លះនៅលើក្តារ", en: "What's on the board" },
+    "modules.h2": { km: "គ្រប់ផ្នែកនៃអចលនទ្រព្យ នៅកន្លែងរៀងៗខ្លួន", en: "Every part of the property, in its own place." },
+    "modules.p": { km: "Rentify រៀបចំតាមរបៀបដែលតុទទួលភ្ញៀវធ្លាប់គិត៖ ប្រតិបត្តិការ បន្ទប់ អតិថិជន របាយការណ៍ និងការកំណត់ដែលផ្សារភ្ជាប់វាទាំងអស់។", en: "Rentify is organized the way a front desk already thinks: transactions, rooms, customers, reports, and the settings that hold it all together." },
+    "m1.num": { km: "០១ — ប្រតិបត្តិការ", en: "01 — Transactions" },
+    "m1.h3": { km: "ពីតុទទួលភ្ញៀវដល់វិក្កយបត្រ ក្នុងលំហូរតែមួយ", en: "Front desk to billing, in one flow" },
+    "m1.desc": { km: "ចុះឈ្មោះភ្ញៀវចូលបន្ទប់ កក់សាលជួលនៅលើប្រតិទិន ដំណើរការវដ្តគ្រប់គ្រងការជួល រួចបិទបញ្ជីជាមួយវិក្កយបត្រ — ដោយមិនចាំបាច់ប្តូរអេក្រង់ច្រើនដង។", en: "Check guests into a room, book a rent hall on the calendar, run a rent management cycle, and close it out with billing — without switching screens." },
+    "m1.t1": { km: "តុទទួលភ្ញៀវ", en: "Front desk" },
+    "m1.t2": { km: "សាលជួល", en: "Rent hall" },
+    "m1.t3": { km: "គ្រប់គ្រងការជួល", en: "Rent management" },
+    "m1.t4": { km: "វិក្កយបត្រ", en: "Billing" },
+    "m2.num": { km: "០២ — អតិថិជន", en: "02 — Customers" },
+    "m2.h3": { km: "នរណាកំពុងស្នាក់នៅ នរណាត្រឡប់មកវិញ", en: "Who's staying, who's returning" },
+    "m2.desc": { km: "កំណត់ត្រាមួយសម្រាប់ភ្ញៀវ ឬអ្នកជួលនីមួយៗ ដាក់ជាក្រុមតាមអ្វីដែលសំខាន់សម្រាប់អ្នក។", en: "One record per guest or tenant, grouped by the segments that matter to you." },
+    "m2.t1": { km: "គ្រប់គ្រងអតិថិជន", en: "Manage customer" },
+    "m2.t2": { km: "ក្រុមអតិថិជន", en: "Customer groups" },
+    "m3.num": { km: "០៣ — គ្រប់គ្រងបន្ទប់", en: "03 — Room management" },
+    "m3.h3": { km: "បន្ទប់ ភ្ជាប់ជាមួយជាន់ជាក់ស្តែង", en: "Rooms, mapped to real floors" },
+    "m3.desc": { km: "រៀបចំបន្ទប់ ប្រភេទហាង និងជាន់តែម្តង — បោះពុម្ពកូដ QR ហើយការចូលបន្ទប់ទាំងអស់នឹងចង្អុលទៅទ្វារត្រឹមត្រូវ។", en: "Set up rooms, store types, and floors once — print a QR code and every check-in points to the right door." },
+    "m3.t1": { km: "បន្ទប់", en: "Rooms" },
+    "m3.t2": { km: "បោះពុម្ព QR", en: "Print QR code" },
+    "m3.t3": { km: "ប្រភេទហាង", en: "Store type" },
+    "m3.t4": { km: "ជាន់", en: "Floor" },
+    "m3.t5": { km: "ជួរហាង", en: "Store row" },
+    "m4.num": { km: "០៤ — របាយការណ៍", en: "04 — Reports" },
+    "m4.h3": { km: "តួលេខដែលតុទទួលភ្ញៀវពឹងផ្អែក", en: "The numbers the front desk lives by" },
+    "m4.desc": { km: "លំហូរសាច់ប្រាក់ អាយុបំណុល ប្រាក់កក់ និងសេចក្តីសង្ខេបហាង ទាញយកពីប្រតិបត្តិការផ្ទាល់ មិនចាំបាច់វាយបញ្ចូលឡើងវិញ។", en: "Cash flow, aging, deposits, and store summaries — pulled straight from the transactions, not re-entered." },
+    "m4.t1": { km: "លំហូរសាច់ប្រាក់", en: "Cash flow" },
+    "m4.t2": { km: "អាយុបំណុល", en: "Aging" },
+    "m4.t3": { km: "ប្រាក់កក់", en: "Deposit" },
+    "m4.t4": { km: "សេចក្តីសង្ខេប", en: "Summary" },
+    "m5.num": { km: "០៥ — ការកំណត់", en: "05 — Settings" },
+    "m5.h3": { km: "តុ កំណត់តាមរបៀបរបស់អ្នក", en: "The desk, configured your way" },
+    "m5.desc": { km: "គណនីម្ចាស់ តួនាទីបុគ្គលិក ទីតាំងហាង គំរូវិក្កយបត្រ និងការប្តូររូបិយប័ណ្ណ សុទ្ធតែនៅកន្លែងតែមួយ។", en: "Owner accounts, staff roles, store locations, invoice templates, and currency exchange, all in one place." },
+    "m5.t1": { km: "គណនីម្ចាស់", en: "Owner account" },
+    "m5.t2": { km: "អ្នកប្រើប្រាស់", en: "User" },
+    "m5.t3": { km: "តួនាទី", en: "Role" },
+    "m5.t4": { km: "ទីតាំង", en: "Location" },
+    "m5.t5": { km: "គំរូវិក្កយបត្រ", en: "Invoice template" },
+    "m5.t6": { km: "ប្តូររូបិយប័ណ្ណ", en: "Currency exchange" },
+    "feature.eyebrow": { km: "តុទទួលភ្ញៀវ និង សាលជួល", en: "Front desk & rent hall" },
+    "feature.h2": { km: "ទិដ្ឋភាពផែនការដឹងអ្វីដែលសៀវភៅគណនាមិនដែលដឹង", en: "The plan view knows what the spreadsheet never could." },
+    "feature.p": { km: "ទិដ្ឋភាពផែនការតុទទួលភ្ញៀវ និងប្រតិទិនសាលជួល ប្រើប្រាស់បន្ទប់ និងជាន់តែមួយរួម — ដូច្នេះការកក់នៅកន្លែងមួយនឹងមិនប៉ះទង្គិចនឹងកន្លែងផ្សេងទៀតឡើយ។", en: "Front desk plan view and rent hall calendar share the same underlying rooms and floors — so a booking in one place is never a conflict in the other." },
+    "feature.f1": { km: "ការចុះឈ្មោះចូលភ្ជាប់ជាមួយបន្ទប់ និងជាន់ជាក់ស្តែង", en: "Plan-view check-in tied to the exact room and floor" },
+    "feature.f2": { km: "ការកក់សាលជួលបង្ហាញជាព្រឹត្តិការណ៍លើប្រតិទិន មិនមែនបញ្ជីរង់ចាំ", en: "Rent hall bookings shown as calendar events, not a waitlist" },
+    "feature.f3": { km: "វិក្កយបត្រចេញពីការស្នាក់នៅផ្ទាល់ មិនចាំបាច់វាយបញ្ចូលពីរដង", en: "Billing generated from the stay, not typed in twice" },
+    "cal.title": { km: "សាលជួល — សប្តាហ៍នេះ", en: "Rent hall — this week" },
+    "cal.mon": { km: "ច័ន្ទ", en: "MON" },
+    "cal.tue": { km: "អង្គារ", en: "TUE" },
+    "cal.wed": { km: "ពុធ", en: "WED" },
+    "cal.thu": { km: "ព្រហ.", en: "THU" },
+    "cal.fri": { km: "សុក្រ", en: "FRI" },
+    "reports.eyebrow": { km: "របាយការណ៍", en: "Reports" },
+    "reports.h2": { km: "បិទបញ្ជីថ្ងៃ ដោយមិនចាំបាច់បើកសៀវភៅសារជាថ្មី", en: "Close the day without reopening the ledger." },
+    "reports.p": { km: "របាយការណ៍ចំនួន ៤ សាងសង់ចេញពីប្រតិបត្តិការដដែលដែលតុទទួលភ្ញៀវរបស់អ្នកបានកត់ត្រារួច។", en: "Four reports, built from the same transactions your front desk already recorded." },
+    "rc1.eyebrow": { km: "លំហូរសាច់ប្រាក់", en: "Cash flow" },
+    "rc1.h3": { km: "ចូល និង ចេញ", en: "In & out" },
+    "rc1.p": { km: "ចលនាប្រចាំថ្ងៃឆ្លងកាត់វិធីបង់ប្រាក់ទាំងអស់។", en: "Daily movement across every payment method." },
+    "rc2.eyebrow": { km: "អាយុបំណុល", en: "Aging" },
+    "rc2.h3": { km: "នរណាជំពាក់អ្វី", en: "Who owes what" },
+    "rc2.p": { km: "សមតុល្យមិនទាន់សង តម្រៀបតាមរយៈពេលហួសកំណត់។", en: "Outstanding balances, sorted by how overdue." },
+    "rc3.eyebrow": { km: "ប្រាក់កក់", en: "Deposit" },
+    "rc3.h3": { km: "កាន់កាប់ &amp; សងត្រឡប់", en: "Held &amp; returned" },
+    "rc3.p": { km: "ប្រាក់កក់សុវត្ថិភាព តាមដានពីការទទួលដល់ការសង។", en: "Security deposits, tracked from intake to refund." },
+    "rc4.eyebrow": { km: "សេចក្តីសង្ខេប", en: "Summary" },
+    "rc4.h3": { km: "សេចក្តីសង្ខេបហាង", en: "Store summary" },
+    "rc4.p": { km: "អត្រាកាន់កាប់ និងចំណូល ដកស្រង់តាមហាងនីមួយៗ។", en: "Occupancy and revenue, rolled up by store." },
+    "cta.h2": { km: "ផ្តល់ក្តារតែមួយឲ្យតុទទួលភ្ញៀវរបស់អ្នកធ្វើការ", en: "Give your front desk one board to work from." },
+    "cta.p": { km: "រៀបចំជាន់របស់អ្នក ភ្ជាប់រូបិយប័ណ្ណ ហើយមើលបន្ទប់ សាល និងវិក្កយបត្រទាំងអស់នៅកន្លែងតែមួយ។", en: "Set up your floors, connect your currencies, and see every room, hall, and invoice in one place." },
+    "cta.btn1": { km: "ស្នើសុំការបង្ហាញ", en: "Request a demo" },
+    "cta.btn2": { km: "ទាក់ទងផ្នែកលក់", en: "Talk to sales" },
+    "footer.product": { km: "ផលិតផល", en: "Product" },
+    "footer.company": { km: "ក្រុមហ៊ុន", en: "Company" },
+    "footer.about": { km: "អំពីយើង", en: "About" },
+    "footer.legal": { km: "ផ្លូវច្បាប់", en: "Legal" },
+    "footer.terms": { km: "លក្ខខណ្ឌ", en: "Terms" },
+    "footer.privacy": { km: "ឯកជនភាព", en: "Privacy" },
+    "footer.copy": { km: "© 2026 Rentify។ កម្មវិធីតុទទួលភ្ញៀវសម្រាប់ការជួល និងបន្ទប់។", en: "© 2026 Rentify. Front desk software for rentals and rooms." },
+    "footer.tag": { km: "សាងសង់សម្រាប់អចលនទ្រព្យច្រើនជាន់ ច្រើនរូបិយប័ណ្ណ។", en: "Built for multi-floor, multi-currency properties." }
+  };
+
+  var htmlKeys = ["hero.h1"];
+
+  function applyLang(lang){
+    document.documentElement.setAttribute("lang", lang);
+
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var key = el.getAttribute("data-i18n");
+      var entry = translations[key];
+      if (entry) el.textContent = entry[lang];
+    });
+
+    document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+      var key = el.getAttribute("data-i18n-html");
+      var entry = translations[key];
+      if (entry) el.innerHTML = entry[lang];
+    });
+
+    var titleEntry = translations["meta.title"];
+    if (titleEntry) document.title = titleEntry[lang];
+
+    document.getElementById("lang-km").classList.toggle("active", lang === "km");
+    document.getElementById("lang-km").setAttribute("aria-pressed", lang === "km");
+    document.getElementById("lang-en").classList.toggle("active", lang === "en");
+    document.getElementById("lang-en").setAttribute("aria-pressed", lang === "en");
+  }
+
+  document.getElementById("lang-km").addEventListener("click", function(){ applyLang("km"); });
+  document.getElementById("lang-en").addEventListener("click", function(){ applyLang("en"); });
+
+  // Khmer is the default localization on load
+  applyLang("km");
+})();
+</script>
+
+</body>
+</html>
